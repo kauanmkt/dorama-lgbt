@@ -11,7 +11,7 @@ import "server-only";
  * Se cair no meio, a próxima chamada continua de onde parou.
  */
 import { slugify } from "@/lib/format";
-import { getObjectText, isR2Configured, putObject } from "@/lib/r2";
+import { getObjectText, isR2Configured, putImage, putObject } from "@/lib/r2";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -64,11 +64,10 @@ async function createDorama(admin: Admin, job: Job, durationSec: number): Promis
       const res = await get(job.cover_url);
       const type = res.headers.get("content-type") ?? "image/jpeg";
       const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-      const path = `doramas/importados/${job.id}.${ext}`;
-      const { error } = await admin.storage
-        .from("imagens")
-        .upload(path, await res.arrayBuffer(), { contentType: type, upsert: true, cacheControl: "31536000" });
-      if (!error) posterUrl = admin.storage.from("imagens").getPublicUrl(path).data.publicUrl;
+      // Capa vai para a Cloudflare R2 (servida pelo nosso /img)
+      const key = `imagens/doramas/importados/${job.id}.${ext}`;
+      await putImage(key, await res.arrayBuffer(), type);
+      posterUrl = `/img/${key}`;
     } catch {
       // sem capa: o site mostra a arte automática
     }

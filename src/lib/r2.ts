@@ -178,3 +178,25 @@ export async function presignPlayback(key: string, expiresSec = 4 * 3600) {
 function escapeXml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+// ---------------- Imagens (capas e banners) ----------------
+
+/** Lê um objeto do R2 (null se não existir). */
+export async function getObject(key: string): Promise<{ body: ArrayBuffer; contentType: string } | null> {
+  const res = await r2().fetch(objectUrl(key), { method: "GET" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`R2 recusou ler ${key} (${res.status})`);
+  return { body: await res.arrayBuffer(), contentType: res.headers.get("content-type") ?? "application/octet-stream" };
+}
+
+/** Grava uma imagem no R2 (substitui se já existir). */
+export async function putImage(key: string, body: ArrayBuffer | Uint8Array, contentType: string): Promise<void> {
+  const url = await presign(objectUrl(key), "PUT", 900);
+  const res = await fetch(url, { method: "PUT", body: body as BodyInit, headers: { "content-type": contentType } });
+  if (!res.ok) throw new Error(`R2 recusou gravar a imagem (${res.status})`);
+}
+
+/** Link temporário (10 min) para o navegador enviar uma imagem direto ao R2. */
+export async function presignImageUpload(key: string): Promise<string> {
+  return presign(objectUrl(key), "PUT", 600);
+}

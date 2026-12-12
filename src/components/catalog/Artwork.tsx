@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { imageSrc, imageSrcSet } from "@/lib/image-url";
 
 /**
  * Arte do dorama (capa ou banner).
@@ -57,7 +58,7 @@ export function Artwork({
       <div role="img" aria-label={title} className={cn("relative h-full w-full overflow-hidden bg-ink-950", className)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- fundo desfocado */}
         <img
-          src={fallbackUrl}
+          src={imageSrc(fallbackUrl, 160)}
           alt=""
           aria-hidden="true"
           loading={priority ? "eager" : "lazy"}
@@ -66,7 +67,9 @@ export function Artwork({
         {fallbackPosition !== "blur" && (
           // eslint-disable-next-line @next/next/no-img-element -- capa vertical inteira
           <img
-          src={fallbackUrl}
+          src={imageSrc(fallbackUrl, 540)}
+          srcSet={imageSrcSet(fallbackUrl, [360, 540, 720])}
+          sizes="(min-width: 1024px) 30vw, 60vw"
           alt=""
           loading={priority ? "eager" : "lazy"}
           className={cn(
@@ -83,7 +86,9 @@ export function Artwork({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- imagens virão do R2 com URL assinada
       <img
-        src={imageUrl}
+        src={imageSrc(imageUrl, variant === "poster" ? 360 : 1280)}
+        srcSet={imageSrcSet(imageUrl, variant === "poster" ? [240, 360, 540] : [720, 1280, 1920])}
+        sizes={variant === "poster" ? "(min-width: 1024px) 220px, 40vw" : "100vw"}
         alt={title}
         loading={priority ? "eager" : "lazy"}
         className={cn("h-full w-full object-cover", className)}

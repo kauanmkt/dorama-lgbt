@@ -1,3 +1,4 @@
+import { absoluteImage } from "@/lib/image-url";
 import "server-only";
 
 /**
@@ -68,7 +69,7 @@ async function releases() {
       title: tag ? `Novo ${tag} na Amora 💜` : "Dorama novo na Amora 💜",
       body: `${d.title} acabou de chegar. Dá o play!`,
       url: `/dorama/${d.slug}`,
-      image: d.poster_url,
+      image: absoluteImage(d.poster_url) ?? null,
     });
   } else {
     const names = fresh.slice(0, 2).map((d) => d.title);
@@ -79,7 +80,7 @@ async function releases() {
       title: `${fresh.length} doramas novos chegaram 💜`,
       body: rest > 0 ? `${names.join(", ")} e mais ${rest}. Vem conferir!` : `${names.join(" e ")}. Vem conferir!`,
       url: "/",
-      image: fresh[0].poster_url,
+      image: absoluteImage(fresh[0].poster_url) ?? null,
     });
   }
   await markDone();
@@ -98,7 +99,7 @@ async function continueWatching() {
       title: "Continue de onde parou ▶",
       body: `Você parou em ${r.pct}% de ${r.title}. Bora terminar?`,
       url: `/assistir/${r.episode_id}`,
-      image: r.poster_url,
+      image: absoluteImage(r.poster_url) ?? null,
     });
     devices += res.devices;
   }

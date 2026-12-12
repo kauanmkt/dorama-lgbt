@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ENVIO DE IMAGENS (capas, banners) para o Storage do Supabase.
+ * ENVIO DE IMAGENS (capas, banners) para a Cloudflare R2.
  *
  * Antes de enviar, a imagem é reduzida e convertida para WebP no próprio
  * navegador: uma capa de 5 MB vira ~150 KB, e o app carrega bem mais rápido
@@ -42,13 +42,11 @@ export async function uploadImage(file: File, folder: string, kind: ImageKind): 
 
   const blob = await toWebp(file, kind);
   const ext = blob.type === "image/webp" ? "webp" : (file.name.split(".").pop() ?? "jpg").toLowerCase();
-  const path = `${folder}/${kind}-${Date.now().toString(36)}.${ext}`;
 
-  const { createBrowserSupabase } = await import("@/lib/supabase/browser");
-  const supabase = createBrowserSupabase();
-  const { error } = await supabase.storage
-    .from("imagens")
-    .upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000", upsert: false });
-  if (error) throw new Error(`Não foi possível enviar a imagem: ${error.message}`);
-  return supabase.storage.from("imagens").getPublicUrl(path).data.publicUrl;
+  const { linkEnvioImagem } = await import("@/lib/image-actions");
+  const link = await linkEnvioImagem({ folder, kind, ext });
+  if (!link.ok) throw new Error(link.error);
+  const res = await fetch(link.uploadUrl, { method: "PUT", body: blob, headers: { "content-type": blob.type || file.type } });
+  if (!res.ok) throw new Error(`Não foi possível enviar a imagem (${res.status}).`);
+  return link.url;
 }

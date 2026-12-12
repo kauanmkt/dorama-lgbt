@@ -1,3 +1,4 @@
+import { imageSrc } from "@/lib/image-url";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { getAllDoramas } from "@/lib/catalog";
@@ -63,10 +64,10 @@ async function PosterWall() {
         >
           {/* a lista aparece 2 vezes para a rolagem emendar sem pulo */}
           {[...col, ...col].map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- capas leves do Storage, sem otimização da Vercel
+            // eslint-disable-next-line @next/next/no-img-element -- capas pequenas servidas por /img
             <img
               key={i}
-              src={src}
+              src={imageSrc(src, 240)}
               alt=""
               draggable={false}
               loading={i < 4 ? "eager" : "lazy"}
