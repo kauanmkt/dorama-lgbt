@@ -12,7 +12,7 @@ import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/c
  */
 /** Catálogo aberto: qualquer pessoa vê (tocar num dorama abre a janela de planos). */
 const OPEN_CATALOG = ["/cadastro"];
-const PUBLIC_PATHS = [...OPEN_CATALOG, "/entrar", "/admin/entrar", "/api/webhooks", "/api/importar", "/api/hls", "/api/sessao", "/api/notificacoes"];
+const PUBLIC_PATHS = [...OPEN_CATALOG, "/entrar", "/admin/entrar", "/api/webhooks", "/api/importar", "/api/hls", "/api/sessao", "/api/notificacoes", "/api/imagens"];
 
 /** De quanto em quanto tempo conferir se este login ainda vale (outro aparelho pode ter derrubado). */
 const CHECK_EVERY_MS = 60_000;
